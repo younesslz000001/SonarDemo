@@ -1,22 +1,27 @@
 <?php
 
+$mdp = "SuperSecretPassword123!"; // Code Smell / Hotspot : mot de passe en dur
+$pdo = new PDO("mysql:host=localhost;dbname=shop", "root", $mdp);
 
+function getUserOrders($userId, $extra_____)	// parametre non-utilisee
+{
+    global $pdo;
 
-use Exception;
-class Carre {
-private $cote;
-	public function __construct($cote) {
-		$this->setCote($cote);
-	}
-	public function setCote($cote) {
-		if ($cote < 0) throw new Exception("Valeur invalide!");
-			$this->cote = $cote;
-	}
-	public function surface() {
-		return $this->cote * $this->cote;
-	}
-	public function perimetre() {
-		return $this->cote * 4;
-	}
+    // Vulnérabilité (Injection SQL) : concaténation directe d'une entrée non échappée
+    $sql = "SELECT id, total FROM orders WHERE user_id = " . $_GET['user_id'];
+    $stmt = $pdo->query($sql);
+    $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Bug potentiel : division par zéro si count($orders) vaut 0
+    $averageOrder = array_sum(array_column($orders, 'total')) / count($orders);
+
+    // Code Smell : fonction trop longue ou code mort / paramètre inutilisé / echo brut (XSS potentiel)
+    echo "Bonjour " . $_GET['name'];
+
+    if (false) {
+        echo "Ce bloc est inaccessible"; // Code Smell : code mort
+    }
+
+    return $averageOrder;
 }
 
